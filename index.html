@@ -71,6 +71,7 @@ h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
 .day .pg{height:14px;font-size:11px;line-height:14px;font-weight:600;color:var(--mut);white-space:nowrap;letter-spacing:-.02em}
 .day .pg.ok{color:var(--ink)}
 .day .pg em{font-style:normal;color:var(--tr);margin-left:1px}
+.day .pg em.no{color:#e5383b}
 .day.run .n{background:var(--run);color:#fff;font-weight:600}
 .day.tr.run .n{background:linear-gradient(135deg,var(--tr) 50%,var(--run) 50%)}
 .day.run.now .n{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--run)}
@@ -83,7 +84,7 @@ h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
   <div class="mnav"><button id="prev" aria-label="Forrige måned">‹</button><h2 id="mTitle"></h2><button id="next" aria-label="Næste måned">›</button></div>
   <div class="wd"><span>M</span><span>T</span><span>O</span><span>T</span><span>F</span><span>L</span><span>S</span></div>
   <div class="grid" id="grid"></div>
-  <div class="legend"><span><b style="background:var(--tr)"></b>Trænet</span><span><b style="background:var(--run)"></b>Løb</span><span><b style="background:var(--cre)"></b>Kreatin</span><span><span style="color:var(--tr);font-weight:700">✓</span> 140 g+ protein</span></div>
+  <div class="legend"><span><b style="background:var(--tr)"></b>Trænet</span><span><b style="background:var(--run)"></b>Løb</span><span><b style="background:var(--cre)"></b>Kreatin</span><span><span style="color:var(--tr);font-weight:700">✓</span> 140 g+ protein</span><span><span style="color:#e5383b;font-weight:700">✕</span> Under 130 g</span></div>
 </section>
 
 <style>
@@ -235,6 +236,7 @@ function clean(e){
     run:!!e.run,km:Math.max(0,Math.min(KMAX,Math.round((+e.km||0)*10)/10))};
 }
 const isEmpty=e=>!e.tr&&!e.run&&!e.p&&!e.cr&&!e.note;
+for(const k of Object.keys(data)){try{data[k]=clean({...data[k],d:k})}catch(e){delete data[k]}}
 
 /* ---------- render ---------- */
 function render(){
@@ -252,8 +254,8 @@ function render(){
     if(k===today)cls.push('now');
     if(k>today)cls.push('fut');
     if(e&&e.p){pSum+=e.p;pN++}
-    const p=e&&e.p?e.p:0,ok=p>=140;
-    h+=`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d}."><span class="n">${d}</span><span class="pg${ok?' ok':''}">${p?p+'g'+(ok?'<em>✓</em>':''):''}</span>${e&&e.run&&e.km?`<span class="km">${fkm(e.km)}km</span>`:''}${e&&e.cr?'<span class="dot"></span>':''}</button>`;
+    const p=e&&e.p?e.p:0,ok=p>=140,low=p>0&&p<130;
+    h+=`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d}."><span class="n">${d}</span><span class="pg${ok?' ok':''}">${p?p+'g'+(ok?'<em>✓</em>':low?'<em class="no">✕</em>':''):''}</span>${e&&e.run&&e.km?`<span class="km">${fkm(e.km)}km</span>`:''}${e&&e.cr?'<span class="dot"></span>':''}</button>`;
   }
   $('grid').innerHTML=h;
   $('sTrain').textContent=tr;
