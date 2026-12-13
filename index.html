@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,6 +19,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0f);--card:light-dark(#f4f4f2,#1a1a1c);--ink:light-dark(#111111,#f3f3f1);--mut:light-dark(#76767a,#8e8e93);--line:light-dark(#e6e6e3,#2b2b2e);--acc:#ff5a36;--pro:light-dark(#2f6bff,#7aa0ff);--cre:light-dark(#2f6bff,#7aa0ff);--tr:light-dark(#14a24f,#2fd27a);--run:light-dark(#1d3a8a,#5d7cf0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body,button,label,.day,.sheet{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
