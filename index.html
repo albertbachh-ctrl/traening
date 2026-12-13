@@ -76,7 +76,6 @@ h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
 .day.tr.run .n{background:linear-gradient(135deg,var(--tr) 50%,var(--run) 50%)}
 .day.run.now .n{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--run)}
 .day .km{font-size:11px;line-height:13px;font-weight:600;color:var(--run);white-space:nowrap;letter-spacing:-.02em}
-.day .dot{position:absolute;top:5px;right:calc(50% - 22px);width:8px;height:8px;border-radius:50%;background:var(--cre);box-shadow:0 0 0 2px var(--card)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:12px;padding-inline:6px}
 .legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
@@ -84,7 +83,7 @@ h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
   <div class="mnav"><button id="prev" aria-label="Forrige måned">‹</button><h2 id="mTitle"></h2><button id="next" aria-label="Næste måned">›</button></div>
   <div class="wd"><span>M</span><span>T</span><span>O</span><span>T</span><span>F</span><span>L</span><span>S</span></div>
   <div class="grid" id="grid"></div>
-  <div class="legend"><span><b style="background:var(--tr)"></b>Trænet</span><span><b style="background:var(--run)"></b>Løb</span><span><b style="background:var(--cre)"></b>Kreatin</span><span><span style="color:var(--tr);font-weight:700">✓</span> 140 g+ protein</span><span><span style="color:#e5383b;font-weight:700">✕</span> Under 130 g</span></div>
+  <div class="legend"><span><b style="background:var(--tr)"></b>Trænet</span><span><b style="background:var(--run)"></b>Løb</span><span><span style="color:var(--tr);font-weight:700">✓</span> 140 g+ protein</span><span><span style="color:#e5383b;font-weight:700">✕</span> Under 130 g</span></div>
 </section>
 
 <style>
@@ -99,7 +98,7 @@ h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
 .row .nt{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .tags{display:flex;gap:6px;flex:none}
 .tag{font-size:13px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--card)}
-.tag.p{color:var(--ink)}.tag.c{color:var(--cre)}
+.tag.p{color:var(--ink)}
 .empty{color:var(--mut);padding:18px 4px}
 .more{border:1px solid var(--line);background:none;border-radius:99px;height:44px;padding:0 20px;margin-top:14px;font-weight:500}
 </style>
@@ -137,7 +136,6 @@ h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
 .sw{position:relative;width:56px;height:34px;border-radius:99px;border:0;background:var(--line);flex:none;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .2s}
 .sw[aria-checked=true]{background:var(--tr)}
-.sw.c[aria-checked=true]{background:var(--cre)}
 .sw.r[aria-checked=true]{background:var(--run)}
 .kv .num{color:var(--run)}
 .rbox.k::before{background:var(--run)}
@@ -205,10 +203,6 @@ textarea{width:100%;margin-top:12px;border:1.5px solid var(--line);background:va
     <div class="quick" id="quick"></div>
   </div>
 
-  <div class="blk">
-    <div class="lbl"><h3>Kreatin taget</h3><button class="sw c" id="swCr" role="switch" aria-checked="false" aria-label="Kreatin taget"></button></div>
-  </div>
-
   <div class="acts"><button class="del" id="del">Ryd dag</button><button class="save" id="save">Gem</button></div>
 </div>
 
@@ -232,10 +226,10 @@ const status=t=>{$('status').textContent=t};
 
 function clean(e){
   return {d:e.d,tr:!!e.tr,types:Array.isArray(e.types)?e.types.filter(t=>typeof t==='string').slice(0,20):[],note:String(e.note||'').slice(0,2000),
-    p:Math.max(0,Math.min(MAX,Math.round(+e.p||0))),cr:!!e.cr,
+    p:Math.max(0,Math.min(MAX,Math.round(+e.p||0))),
     run:!!e.run,km:Math.max(0,Math.min(KMAX,Math.round((+e.km||0)*10)/10))};
 }
-const isEmpty=e=>!e.tr&&!e.run&&!e.p&&!e.cr&&!e.note;
+const isEmpty=e=>!e.tr&&!e.run&&!e.p&&!e.note;
 for(const k of Object.keys(data)){try{data[k]=clean({...data[k],d:k})}catch(e){delete data[k]}}
 
 /* ---------- render ---------- */
@@ -255,7 +249,7 @@ function render(){
     if(k>today)cls.push('fut');
     if(e&&e.p){pSum+=e.p;pN++}
     const p=e&&e.p?e.p:0,ok=p>=140,low=p>0&&p<130;
-    h+=`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d}."><span class="n">${d}</span><span class="pg${ok?' ok':''}">${p?p+'g'+(ok?'<em>✓</em>':low?'<em class="no">✕</em>':''):''}</span>${e&&e.run&&e.km?`<span class="km">${fkm(e.km)}km</span>`:''}${e&&e.cr?'<span class="dot"></span>':''}</button>`;
+    h+=`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d}."><span class="n">${d}</span><span class="pg${ok?' ok':''}">${p?p+'g'+(ok?'<em>✓</em>':low?'<em class="no">✕</em>':''):''}</span>${e&&e.run&&e.km?`<span class="km">${fkm(e.km)}km</span>`:''}</button>`;
   }
   $('grid').innerHTML=h;
   $('sTrain').textContent=tr;
@@ -270,7 +264,7 @@ function renderList(){
     if(e.tr)parts.push(e.types.length?e.types.join(' · '):'Træning');
     if(e.run)parts.push('Løb'+(e.km?' '+fkm(e.km)+' km':''));
     const title=parts.length?parts.join(' + '):'Hviledag';
-    return `<button class="row" data-k="${k}"><div class="dt"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('da-DK',{month:'short'}))}</span></div><div class="body"><div class="t${parts.length?'':' rest'}">${esc(title)}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:`<div class="nt">${esc(d.toLocaleDateString('da-DK',{weekday:'long'}))}</div>`}</div><div class="tags">${e.p?`<span class="tag p">${e.p} g</span>`:''}${e.cr?'<span class="tag c">K</span>':''}</div></button>`;
+    return `<button class="row" data-k="${k}"><div class="dt"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('da-DK',{month:'short'}))}</span></div><div class="body"><div class="t${parts.length?'':' rest'}">${esc(title)}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:`<div class="nt">${esc(d.toLocaleDateString('da-DK',{weekday:'long'}))}</div>`}</div><div class="tags">${e.p?`<span class="tag p">${e.p} g</span>`:''}</div></button>`;
   }).join('');
   $('more').hidden=ks.length<=shown;
 }
@@ -297,7 +291,6 @@ $('chips').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t}" aria-press
 /* ---------- editor ---------- */
 function paint(){
   $('swTr').setAttribute('aria-checked',draft.tr);
-  $('swCr').setAttribute('aria-checked',draft.cr);
   $('swRun').setAttribute('aria-checked',draft.run);
   $('trx').hidden=!draft.tr;
   $('runx').hidden=!draft.run;
@@ -324,7 +317,6 @@ $('kPlus').onclick=()=>{draft.km=Math.min(KMAX,Math.round((draft.km+0.1)*10)/10)
 $('kquick').onclick=e=>{const b=e.target.closest('button');if(!b)return;draft.km=+b.dataset.v;paint();kr.set(draft.km,true)};
 $('swTr').onclick=()=>{draft.tr=!draft.tr;paint()};
 $('swRun').onclick=()=>{draft.run=!draft.run;paint();if(draft.run)requestAnimationFrame(()=>{kr.pad();kr.set(draft.km,false)})};
-$('swCr').onclick=()=>{draft.cr=!draft.cr;paint()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;draft.types=draft.types.includes(t)?draft.types.filter(x=>x!==t):[...draft.types,t];paint()};
 $('note').oninput=e=>{draft.note=e.target.value};
 $('close').onclick=close;$('ov').onclick=close;
