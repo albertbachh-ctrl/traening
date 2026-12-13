@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Træning">
+<title>Træningslog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0f);--card:light-dark(#f4f4f2,#1a1a1c);--ink:light-dark(#111111,#f3f3f1);--mut:light-dark(#76767a,#8e8e93);--line:light-dark(#e6e6e3,#2b2b2e);--acc:#ff5a36;--pro:light-dark(#2f6bff,#7aa0ff);--cre:light-dark(#2f6bff,#7aa0ff);--tr:light-dark(#14a24f,#2fd27a);--run:light-dark(#1d3a8a,#5d7cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+.today{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:0 18px;height:44px;font-weight:600;font-size:15px}
+</style>
+<header>
+  <div><h1>Træningslog</h1><div class="sub" id="status">Indlæser…</div></div>
+  <button class="today" id="todayBtn">+ I dag</button>
+</header>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:16px;padding:12px 14px}
+.stat .num{font-size:28px;font-weight:700;line-height:1.1}
+.stat .num small{font-size:15px;font-weight:500;color:var(--mut)}
+.stat span{font-size:13px;color:var(--mut)}
+</style>
+<div class="stats">
+  <div class="stat"><div class="num" id="sTrain"></div><span>træninger</span></div>
+  <div class="stat"><div class="num" id="sPro"></div><span>snit protein</span></div>
+</div>
+
+<style>
+.cal{background:var(--card);border-radius:24px;padding:14px 12px 16px}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mnav h2{font-size:20px;margin:0;text-transform:capitalize}
+.mnav button{border:0;background:none;width:44px;height:44px;border-radius:50%;font-size:22px}
+.mnav button:active{background:var(--line)}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wd{font-size:13px;color:var(--mut);margin-bottom:6px}
+.day{border:0;background:none;min-height:66px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 0;position:relative}
+.day:active{background:var(--line)}
+.day .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:500}
+.day.tr .n{background:var(--tr);color:#fff;font-weight:600}
+.day.now .n{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.tr.now .n{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--tr)}
+.day.fut{opacity:.35}
+.day .pg{height:14px;font-size:11px;line-height:14px;font-weight:600;color:var(--mut);white-space:nowrap;letter-spacing:-.02em}
+.day .pg.ok{color:var(--ink)}
+.day .pg em{font-style:normal;color:var(--tr);margin-left:1px}
+.day.run .n{background:var(--run);color:#fff;font-weight:600}
+.day.tr.run .n{background:linear-gradient(135deg,var(--tr) 50%,var(--run) 50%)}
+.day.run.now .n{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--run)}
+.day .km{font-size:11px;line-height:13px;font-weight:600;color:var(--run);white-space:nowrap;letter-spacing:-.02em}
+.day .dot{position:absolute;top:5px;right:calc(50% - 22px);width:8px;height:8px;border-radius:50%;background:var(--cre);box-shadow:0 0 0 2px var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:12px;padding-inline:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="cal">
+  <div class="mnav"><button id="prev" aria-label="Forrige måned">‹</button><h2 id="mTitle"></h2><button id="next" aria-label="Næste måned">›</button></div>
+  <div class="wd"><span>M</span><span>T</span><span>O</span><span>T</span><span>F</span><span>L</span><span>S</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span><b style="background:var(--tr)"></b>Trænet</span><span><b style="background:var(--run)"></b>Løb</span><span><b style="background:var(--cre)"></b>Kreatin</span><span><span style="color:var(--tr);font-weight:700">✓</span> 140 g+ protein</span></div>
+</section>
+
+<style>
+.hist h2{font-size:22px;margin:30px 0 10px}
+.row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line)}
+.row .dt{flex:none;width:52px;text-align:center}
+.row .dt b{display:block;font:700 22px/1 "Space Grotesk",sans-serif}
+.row .dt span{font-size:12px;color:var(--mut);text-transform:capitalize}
+.row .body{flex:1}
+.row .t{font-weight:600}
+.row .t.rest{color:var(--mut);font-weight:500}
+.row .nt{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tags{display:flex;gap:6px;flex:none}
+.tag{font-size:13px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--card)}
+.tag.p{color:var(--ink)}.tag.c{color:var(--cre)}
+.empty{color:var(--mut);padding:18px 4px}
+.more{border:1px solid var(--line);background:none;border-radius:99px;height:44px;padding:0 20px;margin-top:14px;font-weight:500}
+</style>
+<section class="hist">
+  <h2>Historik</h2>
+  <div id="list"></div>
+  <button class="more" id="more" hidden>Vis flere</button>
+</section>
+
+<style>
+.backup{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.backup div{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.backup button,.backup label{border:1px solid var(--line);background:none;border-radius:99px;height:44px;padding:0 18px;font-weight:500;font-size:15px;color:var(--ink);display:inline-flex;align-items:center;cursor:pointer}
+.backup input{display:none}
+</style>
+<section class="backup">
+  Dine data ligger kun på telefonen. Tag en backup en gang imellem.
+  <div><button id="exp">Eksportér backup</button><label>Importér backup<input type="file" id="imp" accept=".json,application/json"></label></div>
+</section>
+
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92dvh;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sh h2{margin:0;font-size:24px;text-transform:capitalize}
+.x{border:0;background:var(--card);width:40px;height:40px;border-radius:50%;font-size:18px}
+.blk{border-top:1px solid var(--line);padding:16px 0}
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lbl h3{margin:0;font-size:17px}
+.sw{position:relative;width:56px;height:34px;border-radius:99px;border:0;background:var(--line);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--tr)}
+.sw.c[aria-checked=true]{background:var(--cre)}
+.sw.r[aria-checked=true]{background:var(--run)}
+.kv .num{color:var(--run)}
+.rbox.k::before{background:var(--run)}
+.sw[aria-checked=true]::after{transform:translateX(22px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1.5px solid var(--line);background:none;border-radius:99px;padding:0 15px;height:40px;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;margin-top:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;font:16px/1.4 Inter,sans-serif;resize:none;min-height:76px}
+.trx[hidden]{display:none}
+.pv{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:6px 0 2px}
+.pv .num{font-size:52px;font-weight:700;line-height:1;color:var(--pro)}
+.pv span{font-size:20px;color:var(--mut);font-weight:500}
+.rwrap{position:relative;display:flex;align-items:center;gap:6px}
+.step{flex:none;border:0;background:var(--card);width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:500}
+.rbox{position:relative;flex:1}
+.rbox::before{content:"";position:absolute;left:50%;top:0;width:3px;height:46px;margin-left:-1.5px;background:var(--pro);border-radius:2px;z-index:2;pointer-events:none}
+.rbox::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--bg),transparent 22%,transparent 78%,var(--bg))}
+.ruler{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:72px;overscroll-behavior:contain;touch-action:pan-x}
+.ruler::-webkit-scrollbar{display:none}
+.ruler i{flex:0 0 10px;position:relative;scroll-snap-align:center}
+.ruler i::before{content:"";position:absolute;left:4px;top:0;width:2px;height:16px;border-radius:1px;background:var(--line)}
+.ruler i.m::before{height:24px;background:var(--mut);opacity:.5}
+.ruler i.b::before{height:34px;background:var(--mut)}
+.ruler i b{position:absolute;top:42px;left:5px;transform:translateX(-50%);font-size:12px;font-weight:500;color:var(--mut);font-style:normal}
+.quick{display:flex;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.quick button{border:0;background:var(--card);border-radius:99px;height:36px;padding:0 14px;font-size:14px;font-weight:500}
+.acts{display:flex;gap:10px;margin-top:8px}
+.save{flex:1;border:0;background:var(--acc);color:#fff;border-radius:16px;height:54px;font-size:17px;font-weight:600}
+.del{border:0;background:var(--card);border-radius:16px;height:54px;padding:0 18px;font-weight:500;color:var(--mut)}
+</style>
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+  <div class="grab"></div>
+  <div class="sh"><h2 id="eTitle"></h2><button class="x" id="close" aria-label="Luk">✕</button></div>
+
+  <div class="blk">
+    <div class="lbl"><h3>Trænede</h3><button class="sw" id="swTr" role="switch" aria-checked="false" aria-label="Trænede"></button></div>
+    <div class="trx" id="trx" hidden>
+      <div class="chips" id="chips"></div>
+      <textarea id="note" placeholder="Noter – øvelser, sæt, vægt…"></textarea>
+    </div>
+  </div>
+
+  <div class="blk">
+    <div class="lbl"><h3>Løb</h3><button class="sw r" id="swRun" role="switch" aria-checked="false" aria-label="Løb"></button></div>
+    <div class="trx" id="runx" hidden>
+      <div class="pv kv"><div class="num" id="kNum">0,0</div><span>km</span></div>
+      <div class="rwrap">
+        <button class="step" id="kMinus" aria-label="Minus 0,1 km">−</button>
+        <div class="rbox k"><div class="ruler" id="kruler"></div></div>
+        <button class="step" id="kPlus" aria-label="Plus 0,1 km">+</button>
+      </div>
+      <div class="quick" id="kquick"></div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <div class="lbl"><h3>Protein</h3></div>
+    <div class="pv"><div class="num" id="pNum">0</div><span>g</span></div>
+    <div class="rwrap">
+      <button class="step" id="pMinus" aria-label="Minus 1 gram">−</button>
+      <div class="rbox"><div class="ruler" id="ruler"></div></div>
+      <button class="step" id="pPlus" aria-label="Plus 1 gram">+</button>
+    </div>
+    <div class="quick" id="quick"></div>
+  </div>
+
+  <div class="blk">
+    <div class="lbl"><h3>Kreatin taget</h3><button class="sw c" id="swCr" role="switch" aria-checked="false" aria-label="Kreatin taget"></button></div>
+  </div>
+
+  <div class="acts"><button class="del" id="del">Ryd dag</button><button class="save" id="save">Gem</button></div>
+</div>
+
+<script>
+{
+const TYPES=['Bryst','Ryg','Ben','Skuldre','Biceps','Triceps','Mave','Cardio'];
+const TW=10,MAX=400,KMAX=60,LS='traeningslog-v1';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fkm=v=>(+v).toFixed(1).replace('.',',');
+
+let data={},db=null,uid=null,view=new Date(),shown=20,cur=null,draft=null;
+view.setDate(1);
+
+try{data=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){data={}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}};
+const status=t=>{$('status').textContent=t};
+
+function clean(e){
+  return {d:e.d,tr:!!e.tr,types:Array.isArray(e.types)?e.types.filter(t=>typeof t==='string').slice(0,20):[],note:String(e.note||'').slice(0,2000),
+    p:Math.max(0,Math.min(MAX,Math.round(+e.p||0))),cr:!!e.cr,
+    run:!!e.run,km:Math.max(0,Math.min(KMAX,Math.round((+e.km||0)*10)/10))};
+}
+const isEmpty=e=>!e.tr&&!e.run&&!e.p&&!e.cr&&!e.note;
+
+/* ---------- render ---------- */
+function render(){
+  const y=view.getFullYear(),m=view.getMonth(),today=key(new Date());
+  $('mTitle').textContent=view.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+  const off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  let h='';
+  for(let i=0;i<off;i++)h+='<span></span>';
+  let tr=0,pSum=0,pN=0;
+  for(let d=1;d<=days;d++){
+    const k=y+'-'+pad(m+1)+'-'+pad(d),e=data[k];
+    const cls=['day'];
+    if(e&&e.tr){cls.push('tr');tr++}
+    if(e&&e.run)cls.push('run');
+    if(k===today)cls.push('now');
+    if(k>today)cls.push('fut');
+    if(e&&e.p){pSum+=e.p;pN++}
+    const p=e&&e.p?e.p:0,ok=p>=140;
+    h+=`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d}."><span class="n">${d}</span><span class="pg${ok?' ok':''}">${p?p+'g'+(ok?'<em>✓</em>':''):''}</span>${e&&e.run&&e.km?`<span class="km">${fkm(e.km)}km</span>`:''}${e&&e.cr?'<span class="dot"></span>':''}</button>`;
+  }
+  $('grid').innerHTML=h;
+  $('sTrain').textContent=tr;
+  $('sPro').innerHTML=pN?Math.round(pSum/pN)+'<small> g</small>':'–';
+  renderList();
+}
+function renderList(){
+  const ks=Object.keys(data).filter(k=>!isEmpty(data[k])).sort().reverse();
+  if(!ks.length){$('list').innerHTML='<div class="empty">Ingen dage logget endnu. Tryk på en dag i kalenderen.</div>';$('more').hidden=true;return}
+  $('list').innerHTML=ks.slice(0,shown).map(k=>{
+    const e=data[k],d=parse(k),parts=[];
+    if(e.tr)parts.push(e.types.length?e.types.join(' · '):'Træning');
+    if(e.run)parts.push('Løb'+(e.km?' '+fkm(e.km)+' km':''));
+    const title=parts.length?parts.join(' + '):'Hviledag';
+    return `<button class="row" data-k="${k}"><div class="dt"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('da-DK',{month:'short'}))}</span></div><div class="body"><div class="t${parts.length?'':' rest'}">${esc(title)}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:`<div class="nt">${esc(d.toLocaleDateString('da-DK',{weekday:'long'}))}</div>`}</div><div class="tags">${e.p?`<span class="tag p">${e.p} g</span>`:''}${e.cr?'<span class="tag c">K</span>':''}</div></button>`;
+  }).join('');
+  $('more').hidden=ks.length<=shown;
+}
+
+/* ---------- rulers ---------- */
+function makeRuler(el,step,max,label,onChange){
+  const n=Math.round(max/step);
+  el.innerHTML=Array.from({length:n+1},(_,i)=>`<i class="${i%10===0?'b':i%5===0?'m':''}">${i%10===0?'<b>'+label(i)+'</b>':''}</i>`).join('');
+  const r={lock:false,
+    pad(){const p=Math.max(0,Math.floor(el.clientWidth/2-TW/2))+'px';el.style.paddingLeft=p;el.style.paddingRight=p},
+    set(v){r.lock=true;el.scrollLeft=Math.round(v/step)*TW;setTimeout(()=>{r.lock=false},120)}};
+  el.addEventListener('scroll',()=>{
+    if(!draft||r.lock)return;
+    onChange(Math.max(0,Math.min(max,Math.round(Math.round(el.scrollLeft/TW)*step*10)/10)));
+  },{passive:true});
+  return r;
+}
+const pr=makeRuler($('ruler'),1,MAX,i=>i,v=>{if(v!==draft.p){draft.p=v;$('pNum').textContent=v}});
+const kr=makeRuler($('kruler'),0.1,KMAX,i=>i/10,v=>{if(v!==draft.km){draft.km=v;$('kNum').textContent=fkm(v)}});
+$('quick').innerHTML=[100,120,140,160].map(v=>`<button data-v="${v}">${v} g</button>`).join('');
+$('kquick').innerHTML=[3,5,8,10].map(v=>`<button data-v="${v}">${v} km</button>`).join('');
+$('chips').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
+
+/* ---------- editor ---------- */
+function paint(){
+  $('swTr').setAttribute('aria-checked',draft.tr);
+  $('swCr').setAttribute('aria-checked',draft.cr);
+  $('swRun').setAttribute('aria-checked',draft.run);
+  $('trx').hidden=!draft.tr;
+  $('runx').hidden=!draft.run;
+  for(const c of $('chips').children)c.setAttribute('aria-pressed',draft.types.includes(c.dataset.t));
+  $('pNum').textContent=draft.p;
+  $('kNum').textContent=fkm(draft.km);
+}
+function open(k){
+  cur=k;
+  draft=clean(data[k]||{d:k});
+  $('eTitle').textContent=parse(k).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  $('note').value=draft.note;
+  paint();
+  $('ov').classList.add('on');$('sheet').classList.add('on');
+  requestAnimationFrame(()=>{pr.pad();pr.set(draft.p,false);if(draft.run){kr.pad();kr.set(draft.km,false)}});
+}
+function close(){$('ov').classList.remove('on');$('sheet').classList.remove('on');cur=null}
+
+$('pMinus').onclick=()=>{draft.p=Math.max(0,draft.p-1);paint();pr.set(draft.p,true)};
+$('pPlus').onclick=()=>{draft.p=Math.min(MAX,draft.p+1);paint();pr.set(draft.p,true)};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;draft.p=+b.dataset.v;paint();pr.set(draft.p,true)};
+$('kMinus').onclick=()=>{draft.km=Math.max(0,Math.round((draft.km-0.1)*10)/10);paint();kr.set(draft.km,true)};
+$('kPlus').onclick=()=>{draft.km=Math.min(KMAX,Math.round((draft.km+0.1)*10)/10);paint();kr.set(draft.km,true)};
+$('kquick').onclick=e=>{const b=e.target.closest('button');if(!b)return;draft.km=+b.dataset.v;paint();kr.set(draft.km,true)};
+$('swTr').onclick=()=>{draft.tr=!draft.tr;paint()};
+$('swRun').onclick=()=>{draft.run=!draft.run;paint();if(draft.run)requestAnimationFrame(()=>{kr.pad();kr.set(draft.km,false)})};
+$('swCr').onclick=()=>{draft.cr=!draft.cr;paint()};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;draft.types=draft.types.includes(t)?draft.types.filter(x=>x!==t):[...draft.types,t];paint()};
+$('note').oninput=e=>{draft.note=e.target.value};
+$('close').onclick=close;$('ov').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+
+$('save').onclick=()=>{
+  const k=cur,e=clean({...draft,d:k,note:$('note').value.trim()});
+  if(!e.tr)e.types=[];
+  if(!e.run)e.km=0;
+  if(isEmpty(e))delete data[k];else data[k]=e;
+  saveLocal();render();close();
+};
+$('del').onclick=()=>{const k=cur;delete data[k];saveLocal();render();close()};
+
+$('grid').onclick=e=>{const b=e.target.closest('.day');if(b)open(b.dataset.k)};
+$('list').onclick=e=>{const b=e.target.closest('.row');if(b)open(b.dataset.k)};
+$('more').onclick=()=>{shown+=20;renderList()};
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$('todayBtn').onclick=()=>{const n=new Date();view=new Date(n.getFullYear(),n.getMonth(),1);render();open(key(n))};
+
+/* ---------- lager ---------- */
+function write(){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('exp').onclick=async()=>{
+  const json=JSON.stringify({app:'traeningslog',v:1,data},null,1);
+  const name='traeningslog-backup-'+key(new Date())+'.json';
+  try{
+    const f=new File([json],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+};
+$('imp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const o=JSON.parse(await f.text()),src=o.data||o;let n=0;
+    for(const k of Object.keys(src))if(/^\d{4}-\d{2}-\d{2}$/.test(k)){data[k]=clean({...src[k],d:k});n++}
+    saveLocal();render();status(n+' dage importeret');
+  }catch(err){status('Kunne ikke læse filen')}
+  e.target.value='';
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+status(Object.keys(data).length?'Gemt på telefonen':'Tryk på en dag for at logge');
+}
+</script>
+</body>
+</html>
